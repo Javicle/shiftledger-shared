@@ -1,0 +1,19 @@
+[project]
+name = "shiftledger-shared"
+version = "0.1.0"
+description = "Shared files for ShiftLedger"
+requires-python = ">=3.11"
+
+
+dependencies = [
+  "pydantic",
+  "pydantic-settings",
+  "sqlalchemy"
+]
+
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+
