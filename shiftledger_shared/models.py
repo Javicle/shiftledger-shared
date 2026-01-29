@@ -21,7 +21,7 @@ class Base(DeclarativeBase):
 
 
 class ProductCategory(Base):
-    __tablename__ = 'product_categories'
+    __tablename__ = "product_categories"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(
@@ -31,16 +31,12 @@ class ProductCategory(Base):
 
 
 class Product(Base):
-    __tablename__ = 'products'
+    __tablename__ = "products"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(100))
-    category_id: Mapped[int] = mapped_column(
-        ForeignKey('product_categories.id')
-    )
-    default_price: Mapped[float] = mapped_column(
-        Numeric(10, 2)
-    )  # цена по умолчанию
+    category_id: Mapped[int] = mapped_column(ForeignKey("product_categories.id"))
+    default_price: Mapped[float] = mapped_column(Numeric(10, 2))  # цена по умолчанию
 
     category: Mapped[ProductCategory] = relationship()
 
@@ -49,32 +45,32 @@ class Product(Base):
 
 
 class Supply(Base):
-    __tablename__ = 'supplies'
+    __tablename__ = "supplies"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     supply_date: Mapped[datetime] = mapped_column(
         TIMESTAMP(timezone=False), default=datetime.utcnow
     )
     supplier_name: Mapped[str] = mapped_column(
-        String(100), default='Начальник'
+        String(100), default="Начальник"
     )  # можно расширить
     note: Mapped[str | None] = mapped_column(Text)
 
-    items: Mapped[list[SupplyItem]] = relationship(back_populates='supply')
+    items: Mapped[list["SupplyItem"]] = relationship(back_populates="supply")
 
 
 class SupplyItem(Base):
-    __tablename__ = 'supply_items'
+    __tablename__ = "supply_items"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    supply_id: Mapped[int] = mapped_column(ForeignKey('supplies.id'))
-    product_id: Mapped[int] = mapped_column(ForeignKey('products.id'))
+    supply_id: Mapped[int] = mapped_column(ForeignKey("supplies.id"))
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
     quantity: Mapped[int] = mapped_column(Integer)
     price_per_unit: Mapped[float] = mapped_column(
         Numeric(10, 2)
     )  # цена, по которой привезли
 
-    supply: Mapped[Supply] = relationship(back_populates='items')
+    supply: Mapped[Supply] = relationship(back_populates="items")
     product: Mapped[Product] = relationship()
 
     @property
@@ -86,20 +82,16 @@ class SupplyItem(Base):
 
 
 class ShiftReport(Base):
-    __tablename__ = 'shift_reports'
+    __tablename__ = "shift_reports"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    report_date: Mapped[date] = mapped_column(
-        Date, default=date.today, index=True
-    )
+    report_date: Mapped[date] = mapped_column(Date, default=date.today, index=True)
     start_time: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=False))
     end_time: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=False))
-    is_night: Mapped[bool] = mapped_column(
-        Boolean, default=False
-    )  # ночь = True
+    is_night: Mapped[bool] = mapped_column(Boolean, default=False)  # ночь = True
 
     # Продажи
-    sales_items: Mapped[list[SaleItem]] = relationship(back_populates='report')
+    sales_items: Mapped[list[SaleItem]] = relationship(back_populates="report")
 
     # Расчётные поля (можно хранить или считать на лету)
     total_revenue: Mapped[float] = mapped_column(Numeric(12, 2), default=0.0)
@@ -113,17 +105,17 @@ class ShiftReport(Base):
 
 
 class SaleItem(Base):
-    __tablename__ = 'sale_items'
+    __tablename__ = "sale_items"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    report_id: Mapped[int] = mapped_column(ForeignKey('shift_reports.id'))
-    product_id: Mapped[int] = mapped_column(ForeignKey('products.id'))
+    report_id: Mapped[int] = mapped_column(ForeignKey("shift_reports.id"))
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
     quantity_sold: Mapped[int] = mapped_column(Integer)
     price_sold_at: Mapped[float] = mapped_column(
         Numeric(10, 2)
     )  # цена продажи (может отличаться!)
 
-    report: Mapped[ShiftReport] = relationship(back_populates='sales_items')
+    report: Mapped[ShiftReport] = relationship(back_populates="sales_items")
     product: Mapped[Product] = relationship()
 
     @property
@@ -135,7 +127,7 @@ class SaleItem(Base):
 
 
 class DebtRecord(Base):
-    __tablename__ = 'debt_records'
+    __tablename__ = "debt_records"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     description: Mapped[str] = mapped_column(String(200))
@@ -147,12 +139,12 @@ class DebtRecord(Base):
         Boolean, default=False
     )  # True = поставка
     supply_id: Mapped[int | None] = mapped_column(
-        ForeignKey('supplies.id'), nullable=True
+        ForeignKey("supplies.id"), nullable=True
     )
 
 
 class DebtPayment(Base):
-    __tablename__ = 'debt_payments'
+    __tablename__ = "debt_payments"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     amount: Mapped[float] = mapped_column(Numeric(12, 2))
@@ -160,5 +152,5 @@ class DebtPayment(Base):
         TIMESTAMP(timezone=False), default=datetime.now()
     )
     shift_report_id: Mapped[int | None] = mapped_column(
-        ForeignKey('shift_reports.id'), nullable=True
+        ForeignKey("shift_reports.id"), nullable=True
     )
